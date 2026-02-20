@@ -1,0 +1,228 @@
+/* Layout Styles */
+
+/* App Shell */
+.app-shell {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-md);
+}
+
+/* Top Bar */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid #e0e7ff;
+  background: linear-gradient(90deg, var(--primary-dark), var(--primary-light));
+  color: var(--text-white);
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+}
+
+.brand-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffeb3b, #ff9800);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.brand-title-main {
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.brand-title-sub {
+  font-size: 11px;
+  opacity: 0.95;
+}
+
+.top-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.zone-badge {
+  background: rgba(255, 255, 255, 0.12);
+  padding: 6px 10px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+/* Main Layout */
+.main-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg-main);
+}
+
+/* Sidebar */
+.sidebar {
+  width: 260px;
+  border-right: 1px solid var(--border-light);
+  padding: var(--spacing-md);
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  background: linear-gradient(180deg, #1e3a8a 0%, #1e40af 50%, #2563eb 100%);
+  overflow-y: auto;
+}
+
+.sidebar-header {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #e0e7ff;
+  font-weight: 600;
+  margin-top: var(--spacing-md);
+}
+
+.nav-item {
+  border-radius: var(--radius-full);
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: 13px;
+  color: #dbeafe;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.nav-item .nav-icon-lottie {
+  width: 24px;
+  height: 24px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.nav-item .nav-icon-text {
+  font-size: 18px;
+  flex-shrink: 0;
+  width: 24px;
+  text-align: center;
+}
+
+.nav-item:hover {
+  background: linear-gradient(90deg, #fbbf24, #f59e0b);
+  color: #1e3a8a;
+  font-weight: 600;
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.4);
+}
+
+.nav-item.active {
+  background: linear-gradient(90deg, #3b82f6, #2563eb);
+  color: #ffffff;
+  border-color: #60a5fa;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.5);
+}
+
+/* Main Content */
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.content-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 100px;
+}
+
+/* Pages */
+.page {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+
+.page.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 8px;
+  width: min(480px, calc(100% - 16px));
+  border-radius: var(--radius-full);
+  background: rgba(15, 23, 42, 0.98);
+  backdrop-filter: blur(10px);
+  color: #e5e7eb;
+  padding: 6px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: var(--z-bottom-nav);
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.3);
+}
+
+.bottom-nav-item {
+  flex: 1;
+  border-radius: var(--radius-full);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 10px;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: all var(--transition-normal);
+}
+
+.bottom-nav-item.active {
+  background: rgba(37, 99, 235, 0.9);
+  color: #e5f0ff;
+  opacity: 1;
+}

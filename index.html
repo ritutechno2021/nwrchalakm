@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NWR Chalak Mitra — Railway Crew Companion</title>
+  
+  <!-- Web App Manifest -->
+  <link rel="manifest" href="manifest.json">
+  
+  <!-- Icons for PWA and Push Notifications -->
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/images/appstore.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="assets/images/appstore.png">
+  
+  <!-- External Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <!-- Alpine.js for the new fault search template -->
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  
+  <!-- Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Google Fonts for Message Cards -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Sans+Devanagari:wght@300;400;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/reset.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/pages/admin_support.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/file-cards.css" />
+  <link rel="stylesheet" href="css/chalakMitra.css" />
+  <link rel="stylesheet" href="css/notification-badges.css" />
+  
+  <!-- Lottie Animation Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+</head>
+<body>
+  <!-- Splash Screen -->
+  <div id="splashScreen" class="splash-screen">
+    <div class="splash-content">
+      <div class="splash-image-container">
+        <img src="assets/images/nwr-splash.png" alt="NWR Chalak Mitra" class="splash-image" loading="eager" />
+      </div>
+      <div class="splash-loader">
+        <div class="loader-dot"></div>
+        <div class="loader-dot"></div>
+        <div class="loader-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand-section">
+        <div id="headerLogo" class="brand-logo"><img src="https://mcf.indianrailways.gov.in/uploads/IR_logo_Red_1024.png" alt="Indian Railways Logo" style="height: 40px; width: auto;"></div>
+        <div>
+          <div class="brand-title-main">NWR Chalak Mitra</div>
+          <div class="brand-title-sub">North Western Railway • Loco Pilot Companion</div>
+        </div>
+      </div>
+      <div class="top-bar-right">
+        <div class="zone-badge">Zone <strong style="margin-left: 6px">NWR</strong></div>
+        <div id="userInfoDisplay" style="display: none; margin-right: 12px;">
+          <div style="text-align: right;">
+            <div id="headerUserName" style="font-size: 13px; font-weight: 600; color: white;">Crew Name</div>
+            <div id="headerUserCms" style="font-size: 11px; color: rgba(255,255,255,0.8);">CMS12345</div>
+          </div>
+        </div>
+        <!-- Notification Bell -->
+        <div id="notificationBell" class="notification-bell" style="display: none; position: relative; margin-right: 8px;">
+          <button class="btn-notification" onclick="NotificationService.toggleNotifications()" title="Notifications" style="background: rgba(255,255,255,0.15); border: none; border-radius: 50%; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; position: relative;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </button>
+          <span id="notificationBadge" class="notification-badge" style="display: none; position: absolute; top: -2px; right: -2px; background: linear-gradient(135deg, #ff4757 0%, #ff6b81 100%); color: white; font-size: 11px; font-weight: 700; min-width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 0 4px; box-shadow: 0 2px 8px rgba(255, 71, 87, 0.5); border: 2px solid #1565c0;">
+            0
+          </span>
+        </div>
+        <button class="btn-login" id="btnLogin">🔐 Login</button>
+        <button class="btn-profile" id="btnProfile" onclick="NavigationService.navigateTo('profile')" style="display: none;" title="View Profile">👤 Profile</button>
+        <button class="btn-logout" id="btnLogout" onclick="AuthService.logout()" style="display: none;" title="Logout">🚪 Logout</button>
+      </div>
+    </header>
+
+    <div class="main-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-header">Navigation</div>
+        <nav id="sidebarNav">
+          <div class="nav-item active" data-view="dashboard">🏠 Overview</div>
+          <div class="nav-item" data-view="gmMessage">👤 GM Message</div>
+          <div class="nav-item" data-view="pceeMessage">⚡ PCEE Message</div>
+          
+          <div class="sidebar-header">Resources</div>
+          <div class="nav-item" data-view="divisions">🗂️ Divisions <span id="divisionsCounter" class="nav-badge" style="display: none; background: linear-gradient(135deg, #ff4757 0%, #ff6b81 100%); color: white; font-size: 10px; font-weight: 700; min-width: 18px; height: 18px; border-radius: 9px; display: flex; align-items: center; justify-content: center; margin-left: 8px; padding: 0 5px;"></span></div>
+          <div class="nav-item" data-view="ruleBooks">📚 Rule Books</div>
+          <div class="nav-item" data-view="electricLoco">⚡🚆 Electric Loco</div>
+          <div class="nav-item" data-view="dieselLoco">🛢️🚆 Diesel Loco</div>
+          <div class="nav-item" data-view="vandeBharat">🇮🇳 Vande Bharat</div>
+          
+          <div class="sidebar-header">Departments</div>
+          <div class="nav-item" data-view="traffic">🚦 Traffic</div>
+          <div class="nav-item" data-view="ohe">⚡🛤️ OHE</div>
+          <div class="nav-item" data-view="cw">🛠️ C & W</div>
+          <div class="nav-item" data-view="pway">🛤️ P-Way</div>
+          <div class="nav-item" data-view="spad">🚫 SPAD Prevention</div>
+          
+          <div class="sidebar-header">Tools</div>
+          <div class="nav-item" data-view="chalakMitra"><img src="./assets/images/chalak-mitra-logo.png" alt="" style="width: 20px; height: 20px; border-radius: 50%; vertical-align: middle; margin-right: 6px;" onerror="this.outerHTML='🤖'"> Chalak Mitra</div>
+          <div class="nav-item" data-view="search">🔎 Fault Search</div>
+          <div class="nav-item" data-view="quiz">📝 CLI Quiz</div>
+          <div class="nav-item" data-view="adminPanel" id="adminNav">⚙️ Admin Panel</div>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <div class="content-scroll" id="mainContent">
+          <!-- Pages will be loaded here dynamically -->
+        </div>
+      </main>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profileModal" class="modal-overlay">
+      <div class="profile-modal-card">
+        <div class="profile-header">
+          <div style="text-align: center;">
+            <div class="profile-avatar">👷</div>
+            <h2 id="profileName" style="margin: 8px 0; color: var(--primary);">Crew Name</h2>
+            <p id="profileCms" style="color: var(--text-soft); font-size: 14px;">CMS12345</p>
+          </div>
+          <button id="btnCloseProfile" class="btn-close-modal" onclick="ProfileService.closeProfile()">✖</button>
+        </div>
+
+        <div class="profile-tabs">
+          <div id="profileInfoTab" class="profile-tab active" onclick="ProfileService.switchTab('info')">📝 Info</div>
+          <div id="profileQuizTab" class="profile-tab" onclick="ProfileService.switchTab('quiz')">🎯 Quizzes</div>
+          <div id="profileSettingsTab" class="profile-tab" onclick="ProfileService.switchTab('settings')">⚙️ Settings</div>
+          <div id="profileSupportTab" class="profile-tab" onclick="ProfileService.switchTab('support')">🎟️ Support</div>
+        </div>
+
+        <!-- Info Tab -->
+        <div id="profileInfoContent" class="profile-content">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3 style="font-size: 14px; margin: 0; color: var(--primary);">Personal Information</h3>
+            <button class="btn-sm btn-primary" id="btnEditProfile" onclick="ProfileService.enableEdit()">✏️ Edit Profile</button>
+            <div id="btnSaveCancel" style="display: none; gap: 8px;">
+              <button class="btn-sm btn-primary" onclick="ProfileService.saveProfile()">💾 Save</button>
+              <button class="btn-sm" onclick="ProfileService.cancelEdit()">❌ Cancel</button>
+            </div>
+          </div>
+          
+          <div class="profile-info-grid">
+            <div class="info-item">
+              <div class="info-label">CMS ID</div>
+              <div id="infoCms" class="info-value">-</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Full Name</div>
+              <div id="infoName" class="info-value">-</div>
+              <input id="editName" type="text" class="info-edit" style="display: none;" />
+            </div>
+            <div class="info-item">
+              <div class="info-label">Email</div>
+              <div id="infoEmail" class="info-value">-</div>
+              <input id="editEmail" type="email" class="info-edit" style="display: none;" />
+            </div>
+            <div class="info-item">
+              <div class="info-label">Mobile</div>
+              <div id="infoMobile" class="info-value">-</div>
+              <input id="editMobile" type="tel" class="info-edit" maxlength="10" style="display: none;" />
+            </div>
+            <div class="info-item">
+              <div class="info-label">Designation</div>
+              <div id="infoDesignation" class="info-value">-</div>
+              <select id="editDesignation" class="info-edit" style="display: none;">
+                <option value="LPG">LPG - Loco Pilot Goods</option>
+                <option value="LPM">LPM - Loco Pilot Mail</option>
+                <option value="LPP">LPP - Loco Pilot Passenger</option>
+                <option value="ALP">ALP - Assistant Loco Pilot</option>
+                <option value="SALP">SALP - Senior Assistant Loco Pilot</option>
+                <option value="TM">TM - Train Manager</option>
+              </select>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Division</div>
+              <div id="infoDivision" class="info-value">-</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">HQ / Lobby</div>
+              <div id="infoLobby" class="info-value">-</div>
+            </div>
+          </div>
+          
+          <div id="profileEditError" class="error-message" style="margin-top: 12px;"></div>
+        </div>
+
+        <!-- Quiz History Tab -->
+        <div id="profileQuizContent" class="profile-content" style="display: none;">
+          <div id="quizHistoryList">
+            <!-- Quiz history will load here -->
+          </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="profileSettingsContent" class="profile-content" style="display: none;">
+          <div class="settings-section">
+            <h3 style="font-size: 14px; margin-bottom: 12px; color: var(--primary);">Change Password</h3>
+            <div class="form-group">
+              <label>Current Password</label>
+              <input id="currentPassword" type="password" placeholder="Enter current password" />
+            </div>
+            <div class="form-group">
+              <label>New Password</label>
+              <input id="newPassword" type="password" placeholder="Enter new password (min 6 chars)" />
+            </div>
+            <div class="form-group">
+              <label>Confirm New Password</label>
+              <input id="confirmNewPassword" type="password" placeholder="Re-enter new password" />
+            </div>
+            <div id="passwordError" class="error-message"></div>
+            <button class="btn-gradient" onclick="ProfileService.changePassword()">Update Password</button>
+          </div>
+        </div>
+
+        <!-- Support Tab -->
+        <div id="profileSupportContent" class="profile-content" style="display: none;">
+          <div class="support-section">
+            <h3 style="font-size: 14px; margin-bottom: 12px; color: var(--primary);">Raise Support Ticket</h3>
+            
+            <div class="form-group">
+              <label>Issue Category *</label>
+              <select id="ticketCategory">
+                <option value="">Select Category</option>
+                <option value="technical">Technical Issue</option>
+                <option value="quiz">Quiz Related</option>
+                <option value="certificate">Certificate Issue</option>
+                <option value="account">Account/Login</option>
+                <option value="content">Content/Material Request</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Priority *</label>
+              <select id="ticketPriority">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Send To *</label>
+              <select id="ticketRecipient">
+                <option value="lobby">Lobby Incharge (CLI)</option>
+                <option value="division">Division Admin</option>
+                <option value="super">Super Admin</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Subject *</label>
+              <input id="ticketSubject" type="text" placeholder="Brief subject of your issue" />
+            </div>
+
+            <div class="form-group">
+              <label>Description *</label>
+              <textarea id="ticketDescription" rows="5" placeholder="Describe your issue in detail..." style="width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #dbeafe; font-size: 14px; background: #fafbfc; font-family: system-ui; resize: vertical;"></textarea>
+            </div>
+
+            <div id="ticketError" class="error-message"></div>
+            <button class="btn-gradient" onclick="ProfileService.raiseTicket()">Submit Ticket</button>
+          </div>
+
+          <div style="margin-top: 24px;">
+            <h3 style="font-size: 14px; margin-bottom: 12px; color: var(--primary);">My Tickets</h3>
+            <div id="myTicketsList">
+              <!-- Tickets will load here -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom Navigation (Mobile) -->
+    <nav class="bottom-nav" id="bottomNav">
+      <div class="bottom-nav-item active" data-view="dashboard">
+        <div style="font-size: 16px;">🏠</div>
+        <div>Home</div>
+      </div>
+      <div class="bottom-nav-item" data-view="divisions">
+        <div style="font-size: 16px;">🗂️</div>
+        <div>Divisions</div>
+      </div>
+      <div class="bottom-nav-item" data-view="electricLoco">
+        <div style="font-size: 16px;">⚡</div>
+        <div>Loco</div>
+      </div>
+      <div class="bottom-nav-item" data-view="quiz">
+        <div style="font-size: 16px;">📝</div>
+        <div>Quiz</div>
+      </div>
+      <div class="bottom-nav-item" data-view="profile">
+        <div style="font-size: 16px;">👤</div>
+        <div>Profile</div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="modal-overlay">
+    <div class="login-modal-card">
+      <div class="login-header" style="position: relative;">
+        <!-- Close Button -->
+        <button onclick="document.getElementById('loginModal').classList.remove('show')" 
+                style="position: absolute; top: -10px; right: -10px; width: 32px; height: 32px; border-radius: 50%; border: none; background: #f3f4f6; color: #6b7280; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease;"
+                onmouseover="this.style.background='#e5e7eb'; this.style.color='#374151';"
+                onmouseout="this.style.background='#f3f4f6'; this.style.color='#6b7280';"
+                title="Close">×</button>
+        <lottie-player
+          src="https://assets1.lottiefiles.com/packages/lf20_yd8fbnml.json"
+          background="transparent"
+          speed="1"
+          loop
+          autoplay
+          style="width:100px;height:100px;margin:auto">
+        </lottie-player>
+        <h2 style="margin: 8px 0; color: var(--primary); text-align: center;">🚆 NWR Chalak Mitra</h2>
+        <p style="text-align: center; color: var(--text-soft); font-size: 12px; margin-bottom: 16px;">North Western Railway • Loco Pilot Companion</p>
+      </div>
+
+      <!-- ROLE SWITCH -->
+      <div class="role-switch">
+        <div id="crewRoleTab" class="role-tab active" onclick="AuthService.switchToCrewLogin()">👷 Crew</div>
+        <div id="adminRoleTab" class="role-tab" onclick="AuthService.switchToAdminLogin()">🛠️ Admin</div>
+      </div>
+
+      <!-- CREW LOGIN -->
+      <div id="crewLoginForm" class="login-form">
+        <!-- Login Method Toggle -->
+        <div class="login-method-toggle">
+          <div id="crewPwdMethodTab" class="method-tab active" onclick="AuthService.switchCrewMethod('password')">🔑 Password</div>
+          <div id="crewOtpMethodTab" class="method-tab" onclick="AuthService.switchCrewMethod('otp')">📱 OTP</div>
+        </div>
+
+        <!-- Password Method -->
+        <div id="crewPasswordMethod">
+          <div class="form-group">
+            <label>CMS ID *</label>
+            <input id="crewCmsId" type="text" placeholder="CMS12345" />
+          </div>
+
+          <div class="form-group">
+            <label>Password *</label>
+            <input id="crewPassword" type="password" placeholder="Enter password" />
+          </div>
+        </div>
+
+        <!-- OTP Method -->
+        <div id="crewOtpMethod" style="display: none;">
+          <div class="form-group">
+            <label>Mobile Number *</label>
+            <input id="crewMobile" type="tel" placeholder="10-digit mobile number" maxlength="10" />
+          </div>
+
+          <div class="form-group">
+            <label>OTP *</label>
+            <div style="display: flex; gap: 8px;">
+              <input id="crewOtp" type="text" placeholder="Enter 6-digit OTP" maxlength="6" style="flex: 1;" />
+              <button class="btn-send-otp" onclick="AuthService.sendCrewOtp()">Send OTP</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="crewError" class="error-message"></div>
+
+        <button class="btn-gradient" onclick="AuthService.handleCrewLogin()">Login</button>
+
+        <div class="alt-actions">
+          <span class="link-text" onclick="AuthService.openForgotPassword('crew')">Forgot password?</span>
+        </div>
+        
+        <div class="alt-actions" style="margin-top: 8px;">
+          <span style="color: #888;">New Crew?</span>
+          <span class="link-text" onclick="AuthService.openRegistration()">Register here</span>
+        </div>
+      </div>
+
+      <!-- ADMIN LOGIN -->
+      <div id="adminLoginForm" class="login-form" style="display: none;">
+        <!-- Login Method Toggle -->
+        <div class="login-method-toggle">
+          <div id="adminPwdMethodTab" class="method-tab active" onclick="AuthService.switchAdminMethod('password')">🔑 Password</div>
+          <div id="adminOtpMethodTab" class="method-tab" onclick="AuthService.switchAdminMethod('otp')">📱 OTP</div>
+        </div>
+
+        <!-- Password Method -->
+        <div id="adminPasswordMethod">
+          <div class="form-group">
+            <label>Email / Username *</label>
+            <input id="adminEmail" type="email" placeholder="admin@example.com" />
+          </div>
+
+          <div class="form-group">
+            <label>Password *</label>
+            <input id="adminPassword" type="password" placeholder="Enter password" />
+          </div>
+        </div>
+
+        <!-- OTP Method -->
+        <div id="adminOtpMethod" style="display: none;">
+          <div class="form-group">
+            <label>Mobile Number *</label>
+            <input id="adminMobile" type="tel" placeholder="10-digit mobile number" maxlength="10" />
+          </div>
+
+          <div class="form-group">
+            <label>OTP *</label>
+            <div style="display: flex; gap: 8px;">
+              <input id="adminOtp" type="text" placeholder="Enter 6-digit OTP" maxlength="6" style="flex: 1;" />
+              <button class="btn-send-otp" onclick="AuthService.sendAdminOtp()">Send OTP</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Role *</label>
+          <select id="adminRole">
+            <option value="super">Super Admin</option>
+            <option value="division">Division Admin</option>
+            <option value="lobby">Lobby Admin</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="adminDivisionGroup">
+          <label>Division</label>
+          <select id="adminDivision">
+            <option value="jaipur">JAIPUR</option>
+            <option value="ajmer">AJMER</option>
+            <option value="jodhpur">JODHPUR</option>
+            <option value="bikaner">BIKANER</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="adminLobbyGroup" style="display: none;">
+          <label>HQ / Lobby</label>
+          <select id="adminLobby">
+            <option value="">Select Lobby</option>
+          </select>
+        </div>
+
+        <div id="adminError" class="error-message"></div>
+
+        <button class="btn-gradient" onclick="AuthService.handleAdminLogin()">Login</button>
+
+        <div class="alt-actions">
+          <span class="link-text" onclick="AuthService.openForgotPassword('admin')">Forgot password?</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Crew Registration Modal -->
+  <div id="registrationModal" class="modal-overlay">
+    <div class="login-modal-card">
+      <div class="login-header">
+        <h2 style="margin: 8px 0; color: var(--primary); text-align: center;">👷 Crew Registration</h2>
+        <p style="text-align: center; color: var(--text-soft); font-size: 12px; margin-bottom: 16px;">One-time registration for new crew members</p>
+      </div>
+
+      <div class="login-form">
+        <div class="form-group">
+          <label>CMS ID *</label>
+          <input id="regCmsId" type="text" placeholder="CMS12345" />
+        </div>
+
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input id="regName" type="text" placeholder="Enter your full name" />
+        </div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <input id="regEmail" type="email" placeholder="your.email@example.com" />
+        </div>
+
+        <div class="form-group">
+          <label>Mobile Number *</label>
+          <input id="regMobile" type="tel" placeholder="10-digit mobile number" maxlength="10" />
+        </div>
+
+        <div class="form-group">
+          <label>Designation *</label>
+          <select id="regDesignation">
+            <option value="">Select Designation</option>
+            <option value="LPG">LPG - Loco Pilot Goods</option>
+            <option value="LPM">LPM - Loco Pilot Mail</option>
+            <option value="LPP">LPP - Loco Pilot Passenger</option>
+            <option value="ALP">ALP - Assistant Loco Pilot</option>
+            <option value="SALP">SALP - Senior Assistant Loco Pilot</option>
+            <option value="TM">TM - Train Manager</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Division *</label>
+          <select id="regDivision">
+            <option value="">Select Division</option>
+            <option value="jaipur">JAIPUR</option>
+            <option value="ajmer">AJMER</option>
+            <option value="jodhpur">JODHPUR</option>
+            <option value="bikaner">BIKANER</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>HQ / Lobby *</label>
+          <select id="regLobby">
+            <option value="">Select Lobby</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Set Password * <span style="font-size: 10px; color: #888;">(min 6 characters)</span></label>
+          <input id="regPassword" type="password" placeholder="Enter password" />
+        </div>
+
+        <div class="form-group">
+          <label>Confirm Password *</label>
+          <input id="regConfirmPassword" type="password" placeholder="Re-enter password" />
+        </div>
+
+        <div id="regError" class="error-message"></div>
+
+        <button class="btn-gradient" onclick="AuthService.handleRegistration()">Register</button>
+
+        <div class="alt-actions">
+          <span class="link-text" onclick="AuthService.closeRegistration()">Cancel</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgot Password Modal -->
+  <div id="forgotPasswordModal" class="modal-overlay">
+    <div class="login-modal-card">
+      <div class="login-header">
+        <h2 style="margin: 8px 0; color: var(--primary); text-align: center;">🔐 Reset Password</h2>
+        <p style="text-align: center; color: var(--text-soft); font-size: 12px; margin-bottom: 16px;">Verify your identity to reset password</p>
+      </div>
+
+      <div class="login-form">
+        <div class="form-group">
+          <label>Registered Mobile Number *</label>
+          <input id="forgotMobile" type="tel" placeholder="10-digit mobile number" maxlength="10" />
+        </div>
+
+        <div class="form-group">
+          <label>OTP *</label>
+          <div style="display: flex; gap: 8px;">
+            <input id="forgotOtp" type="text" placeholder="Enter 6-digit OTP" maxlength="6" style="flex: 1;" />
+            <button class="btn-send-otp" onclick="AuthService.sendForgotOtp()">Send OTP</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>New Password *</label>
+          <input id="forgotNewPassword" type="password" placeholder="Enter new password" />
+        </div>
+
+        <div id="forgotError" class="error-message"></div>
+
+        <button class="btn-gradient" onclick="AuthService.handlePasswordReset()">Reset Password</button>
+
+        <div class="alt-actions">
+          <span class="link-text" onclick="AuthService.closeForgotPassword()">Cancel</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden QR Code Container -->
+  <div id="qrTemp" style="position: fixed; left: -9999px; top: -9999px;"></div>
+
+  <!-- Core Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/data/faultDatabase.js"></script>
+  <script src="js/data/questionBank.js"></script>
+  <script src="js/data/threePhaseLocoFaults.js"></script>
+  <script src="js/data/threePhaseLocoFaultsFull.js"></script>
+  <script src="js/utils/helpers.js"></script>
+  <script src="js/utils/storage.js"></script>
+  <script src="js/services/navigation.js"></script>
+  <script src="js/services/auth.js?v=2"></script>
+  <script src="js/services/profile.js"></script>
+  <script src="js/services/lobbyManagement.js"></script>
+  <script src="js/services/permissions.js"></script>
+  <script src="js/services/contentManagement.js?v=16"></script>
+  <script src="js/services/dataSync.js"></script>
+  <script src="js/services/apiService.js"></script>
+  <script src="js/services/realtimeSync.js"></script>
+  <script src="js/services/webviewBridge.js"></script>
+  <script src="js/services/popupService.js"></script>
+  <script src="js/services/folderActions.js"></script>
+  <script src="js/services/search.js"></script>
+  <script src="js/services/quiz.js"></script>
+  <script src="js/services/quizResults.js"></script>
+  <script src="js/services/certificate.js"></script>
+  <script src="js/services/admin.js"></script>
+  <script src="js/services/pushNotification.js"></script>
+  <script src="js/services/notification.js"></script>
+  <script src="js/services/notificationServiceV2.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+  <script src="js/pages/mobileHome.js"></script>
+  <script src="js/pages/profilePage.js"></script>
+  <script src="js/pages/departments.js?v=10"></script>
+  <script src="js/pages/filesPage.js?v=8"></script>
+  <script src="js/pages/searchPage.js"></script>
+  <script src="js/services/chalakMitra.js"></script>
+  <script src="js/pages/chalakMitraPage.js"></script>
+  <script src="js/pages/quizPage.js"></script>
+  <script src="js/pages/quizResults.js"></script>
+  <script src="js/pages/threePhaseLocoPage.js"></script>
+  <script src="js/pages/adminPage.js"></script>
+  <script src="js/pages/aboutPage.js"></script>
+  <script src="js/app.js?v=9"></script>
+</body>
+</html>
